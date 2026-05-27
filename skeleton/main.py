@@ -9,11 +9,10 @@ import kdtree as kd
 import parser as parse
 import visualize as vs
 import benchmark as bm
+import surface as sf
 
-file = "bunny"
-extension = "off"
-folder = "off_files"
-path = f'{folder}/{file}.{extension}'
+global fileLoaded
+fileLoaded = False
 sizes = [1000, 5000, 10000, 50000, 100000, 500000]
 depths = [1, 5, 10, 50, 100, 500, 1000]
 max_points = [1000, 500, 100, 50, 10, 5, 1]
@@ -49,6 +48,9 @@ def load_off(path):
     ui_state["faces"] = faces
     ui_state["off_loaded"] = True
     vs.show_pointcloud(verts)
+
+    global fileLoaded
+    fileLoaded = True
 
 def load_octree():
     if not ui_state["off_loaded"] or ui_state["octree"] != None: return
@@ -126,6 +128,14 @@ def callback():
     if psim.Button("Load Off-file"):
         path = filedialog.askopenfilename(title="Select OFF file", filetypes=[("OFF files", "*.off")], initialdir=Path.cwd())
         load_off(path)
+        
+    global fileLoaded
+    if fileLoaded and psim.Button("Show Bounding Box"):
+        bbox = sf.computeBoundingBox(ui_state["verts"])
+        vs.draw_bbox_from_bounds(bbox)
+        grid = sf.createGrid(bbox[0], bbox[1], bbox[2], bbox[3], 50, 50)
+        ps.register_point_cloud("grid", np.hstack([grid, np.zeros((len(grid), 1))]))
+        
 
     if io.MouseClicked[0]:
         screen_coords = io.MousePos

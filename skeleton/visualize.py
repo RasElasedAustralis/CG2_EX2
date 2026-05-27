@@ -29,6 +29,31 @@ def draw_box_lines(all_nodes):
         curve_networks.append(curve_network)
     return curve_networks
 
+
+def draw_bbox_from_bounds(bbox, name="bbox", color=(0.0, 1.0, 0.0), radius=0.001):
+    xMin, xMax, yMin, yMax, zMin, zMax = bbox
+    corners = np.array([
+        [xMin, yMin, zMin], 
+        [xMax, yMin, zMin],
+        [xMin, yMax, zMin],
+        [xMax, yMax, zMin],
+        [xMin, yMin, zMax],
+        [xMax, yMin, zMax],
+        [xMin, yMax, zMax],
+        [xMax, yMax, zMax]
+    ])
+
+    edges = [
+        [0,1], [0,2], [1,3], [2,3],
+        [4,5], [4,6], [5,7], [6,7],
+        [0,4], [1,5], [2,6], [3,7]
+    ]
+
+    curve_network = ps.register_curve_network(name, corners, edges)
+    curve_network.set_color(color)
+    curve_network.set_radius(radius)
+    return curve_network
+
 #def draw_planes():
     
 
