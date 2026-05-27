@@ -38,7 +38,9 @@ ui_state = {
     "benchmarks_done": False,
     "oct_benchmark": None,
     "rad_benchmark": None,
-    "brute_benchmark": None
+    "brute_benchmark": None,
+    "m": 50,
+    "n": 50
 }
 
 
@@ -133,9 +135,15 @@ def callback():
     if fileLoaded and psim.Button("Show Bounding Box"):
         bbox = sf.computeBoundingBox(ui_state["verts"])
         vs.draw_bbox_from_bounds(bbox)
-        grid = sf.createGrid(bbox[0], bbox[1], bbox[2], bbox[3], 50, 50)
-        ps.register_point_cloud("grid", np.hstack([grid, np.zeros((len(grid), 1))]))
         
+    changed_m, ui_state["m"] = psim.InputInt("m", ui_state["m"])
+    changed_n, ui_state["n"] = psim.InputInt("n", ui_state["n"])  
+    if fileLoaded and psim.Button("Reload grid"):
+        m = ui_state["m"]
+        n = ui_state["n"]
+        bbox = sf.computeBoundingBox(ui_state["verts"])
+        grid = sf.createGrid(bbox[0], bbox[1], bbox[2], bbox[3], m, n)
+        ps.register_point_cloud("grid", np.hstack([grid, np.zeros((len(grid), 1))])) #NOTE: only temp display
 
     if io.MouseClicked[0]:
         screen_coords = io.MousePos
