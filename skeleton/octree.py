@@ -24,39 +24,30 @@ class Octree:
         self.create_octree()
         self.collect_nodes(self.root, self.all_nodes)
 
-    def get_node_for_point(self, oc_node: OCNode, p):
+    def get_node_for_point(self, oc_node: OCNode, point):
         idx = 0
-        if p[0] > oc_node.center[0]: idx |= 1
-        if p[1] > oc_node.center[1]: idx |= 2
-        if p[2] > oc_node.center[2]: idx |= 4
+        if point[0] > oc_node.center[0]: idx |= 1
+        if point[1] > oc_node.center[1]: idx |= 2
+        if point[2] > oc_node.center[2]: idx |= 4
 
         return idx
 
     def tree_division(self, oc_node: OCNode):
         half = oc_node.half_size / 2.0
-        offsets = np.array([
-            [-1,-1,-1], [1,-1,-1], [-1, 1,-1], [1, 1,-1],
-            [-1,-1, 1], [1,-1, 1], [-1, 1, 1], [1, 1, 1], 
-        ]) * half
+        offsets = np.array([[-1,-1,-1], [1,-1,-1], [-1, 1,-1], [1, 1,-1],
+                            [-1,-1, 1], [1,-1, 1], [-1, 1, 1], [1, 1, 1], 
+                            ]) * half
 
         children_points = [[] for _ in range(8)]
         children_indices = [[] for _ in range(8)]
 
         for p in oc_node.points:
-            idx = 0
-            if p[0] > oc_node.center[0]: idx |= 1
-            if p[1] > oc_node.center[1]: idx |= 2
-            if p[2] > oc_node.center[2]: idx |= 4
-
+            idx = self.get_node_for_point(oc_node = oc_node, point = p)
             children_points[idx].append(p)
             
         for i in oc_node.indices:
             p = self.verts[i]
-            idx = 0
-            if p[0] > oc_node.center[0]: idx |= 1
-            if p[1] > oc_node.center[1]: idx |= 2
-            if p[2] > oc_node.center[2]: idx |= 4
-
+            idx = self.get_node_for_point(oc_node = oc_node, point = p)
             children_indices[idx].append(i)
         
         for i in range(8):

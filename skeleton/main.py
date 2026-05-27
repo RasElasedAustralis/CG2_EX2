@@ -1,6 +1,8 @@
 import polyscope as ps
 import polyscope.imgui as psim
 import numpy as np
+from pathlib import Path
+from tkinter import filedialog
 
 import octree as oc
 import kdtree as kd
@@ -122,6 +124,7 @@ def callback():
     handle_search()
 
     if psim.Button("Load Off-file"):
+        path = filedialog.askopenfilename(title="Select OFF file", filetypes=[("OFF files", "*.off")], initialdir=Path.cwd())
         load_off(path)
 
     if io.MouseClicked[0]:
