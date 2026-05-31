@@ -68,3 +68,31 @@ def approximate_grid_z(grid, points, octree, radius=0.0):
     z_values = [approximate_z_for_point(point, points, octree, radius) for point in grid]
     return np.array(z_values)
     
+def create_control_points(grid, z_values, m, n):
+    control_points = []
+    for i in range(len(grid)):
+        x, y = grid[i]
+        z = z_values[i]
+        control_points.append([x, y, z])
+
+    return np.array(control_points).reshape(n, m, 3)
+
+def de_casteljau(control_points, t):
+    while len(control_points) > 1:
+        control_points = (1 - t) * control_points[:-1] + t * control_points[1:]
+    return control_points[0]
+
+
+def evaluate_tensor_bezier(control_points, u, v):
+    row_points = np.array([de_casteljau(control_points[i], u) for i in range(control_points.shape[0])])
+    return de_casteljau(row_points, v)
+
+
+def create_bezier_surface(control_points, km, kn):
+    u_values = np.linspace(0.0, 1.0, km)
+    v_values = np.linspace(0.0, 1.0, kn)
+    surface_points = []
+    for v in v_values:
+        for u in u_values:
+            surface_points.append(evaluate_tensor_bezier(control_points, u, v))
+    return np.array(surface_points).reshape(kn, km, 3)

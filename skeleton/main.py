@@ -20,9 +20,11 @@ ui_state = {
     "octree": None,
     "m": 10,
     "n": 10,
+    "k": 2,
     "radius": 0.1,
     "show_ground_grid": False,
-    "show_control_grid": False
+    "show_control_grid": False,
+    "show_bezier_surface": False
 }
 
 
@@ -59,6 +61,7 @@ def callback():
     psim.Text("Control Points")
     changed_m, ui_state["m"] = psim.SliderInt("m", ui_state["m"], 1, 30)
     changed_n, ui_state["n"] = psim.SliderInt("n", ui_state["n"], 1, 30)
+    changed_k, ui_state["k"] = psim.SliderInt("k", ui_state["k"], 1, 10)
 
     radius_max = 3.0
     if fileLoaded:
@@ -72,6 +75,11 @@ def callback():
     changed_radius, ui_state["radius"] = psim.SliderFloat("Radius", ui_state["radius"], 0.01, radius_max)
     changed_show_ground, ui_state["show_ground_grid"] = psim.Checkbox("Show ground grid", ui_state["show_ground_grid"])
     changed_show_control, ui_state["show_control_grid"] = psim.Checkbox("Show control grid", ui_state["show_control_grid"])
+    
+    psim.Text("")
+    psim.Text("Bezier Surface")
+    changed_show_surface, ui_state["show_bezier_surface"] = psim.Checkbox("Show bezier surface points", ui_state["show_bezier_surface"])
+
 
     if fileLoaded and psim.Button("Refresh grids"):
         m = ui_state["m"]
@@ -91,6 +99,15 @@ def callback():
         elif ps.has_curve_network("control_grid"):
             ps.remove_curve_network("control_grid")
 
+        if ui_state["show_bezier_surface"]:
+            grid_xy = sf.createGrid(bbox[0], bbox[1], bbox[2], bbox[3], m, n)
+            z_values = sf.approximate_grid_z(grid_xy, ui_state["verts"], ui_state["octree"], radius)
+            control_points = sf.create_control_points(grid_xy, z_values, m, n)
+            surface_points = sf.create_bezier_surface(control_points, ui_state["k"] * m, ui_state["k"] * n)
+            vs.draw_bezier_surface(surface_points)
+        elif ps.has_point_cloud("bezier_surface"):
+            ps.remove_point_cloud("bezier_surface")
+
     if fileLoaded and changed_show_ground:
         bbox = sf.computeBoundingBox(ui_state["verts"])
         if ui_state["show_ground_grid"]:
@@ -106,6 +123,17 @@ def callback():
             vs.draw_control_grid(bbox, ui_state["m"], ui_state["n"], z_values)
         elif ps.has_curve_network("control_grid"):
             ps.remove_curve_network("control_grid")
+
+    if fileLoaded and changed_show_surface:
+        bbox = sf.computeBoundingBox(ui_state["verts"])
+        if ui_state["show_bezier_surface"]:
+            grid_xy = sf.createGrid(bbox[0], bbox[1], bbox[2], bbox[3], ui_state["m"], ui_state["n"])
+            z_values = sf.approximate_grid_z(grid_xy, ui_state["verts"], ui_state["octree"], ui_state["radius"])
+            control_points = sf.create_control_points(grid_xy, z_values, ui_state["m"], ui_state["n"])
+            surface_points = sf.create_bezier_surface(control_points, ui_state["k"] * ui_state["m"], ui_state["k"] * ui_state["n"])
+            vs.draw_bezier_surface(surface_points)
+        elif ps.has_point_cloud("bezier_surface"):
+            ps.remove_point_cloud("bezier_surface")
 
     
 ps.init()

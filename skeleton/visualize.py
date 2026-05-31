@@ -127,3 +127,28 @@ def draw_control_grid(bbox, m, n, z_values):
     point_cloud = ps.register_point_cloud("control_points", nodes)
     point_cloud.set_color((0.8, 0.2, 0.2))
     return curve_network, point_cloud
+
+
+def draw_bezier_surface(surface_points):
+    n, m, _ = surface_points.shape
+    surface_nodes = surface_points.reshape(-1, 3)
+    
+    faces = []
+    for i in range(n - 1):
+        for j in range(m - 1):
+            idx = i * m + j
+            faces.append([idx, idx + 1, idx + m])
+            faces.append([idx + 1, idx + m + 1, idx + m])
+    faces = np.array(faces)
+
+    if ps.has_surface_mesh("bezier_surface"):
+        ps.remove_surface_mesh("bezier_surface")
+        
+    mesh = ps.register_surface_mesh("bezier_surface", surface_nodes, faces)
+
+    mesh.set_color((0.4, 0.8, 0.5))
+    mesh.set_smooth_shade(False)
+    mesh.set_edge_width(1.0)
+    mesh.set_edge_color((0.2, 0.2, 0.2))
+    
+    return mesh
