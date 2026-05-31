@@ -106,6 +106,13 @@ class Octree:
         delta = np.maximum(0, np.maximum(min - point, point - max))
         return np.dot(delta, delta)
 
+    def aabb_distance_squared_xy(self, point_xy, center, half_size):
+        min_xy = center[:2] - half_size
+        max_xy = center[:2] + half_size
+
+        delta = np.maximum(0, np.maximum(min_xy - point_xy, point_xy - max_xy))
+        return np.dot(delta, delta)
+
     def knn_search(self, node: OCNode, query, k, heap):
         if node.is_leaf:
             for i in node.indices:
@@ -143,7 +150,39 @@ class Octree:
         #results.sort(key=lambda x: x[0])
 
         return results
-    
+
+    def knn_search_xy(self, node: OCNode, query_xy, k, heap):
+        if node.is_leaf:
+            for i in node.indices:
+                p = self.verts[i]
+                dist_2 = np.sum((p[:2] - query_xy) ** 2)
+                if len(heap) < k:
+                    heapq.heappush(heap, (-dist_2, i))
+                else:
+                    worst_dist_2 = -heap[0][0]
+                    if dist_2 < worst_dist_2:
+                        heapq.heapreplace(heap, (-dist_2, i))
+            return
+        
+        child_distances = []
+        for child in node.children:
+            aabb_dist_2 = self.aabb_distance_squared_xy(query_xy, child.center, child.half_size)
+            child_distances.append((aabb_dist_2, child))
+
+        child_distances.sort(key=lambda x: x[0])
+        for d2, child in child_distances:
+            if len(heap) == k:
+                current_worst = -heap[0][0]
+                if d2 > current_worst:
+                    continue
+
+            self.knn_search_xy(child, query_xy, k, heap)
+
+    def knn_wrapper_xy(self, query_xy, k=8):
+        heap = []
+        self.knn_search_xy(self.root, query_xy, k, heap)
+        return [i for _, i in heap]
+
     def radius_search(self, node: OCNode, query, radius_squared, results):
         aabb_dist_2 = self.aabb_distance_squared(query, node.center, node.half_size)
         if aabb_dist_2 > radius_squared:
@@ -165,6 +204,27 @@ class Octree:
         query = self.verts[selection_index]
         self.radius_search(self.root, query, radius_squared, results)
 
+        return results
+
+    def radius_search_xy(self, node: OCNode, query_xy, radius_squared, results):
+        aabb_dist_2 = self.aabb_distance_squared_xy(query_xy, node.center, node.half_size)
+        if aabb_dist_2 > radius_squared:
+            return
+        if node.is_leaf:
+            for i in node.indices:
+                p = self.verts[i]
+                dist_2 = np.sum((p[:2] - query_xy) ** 2)
+                if dist_2 <= radius_squared:
+                    results.append(i)
+            return
+        for child in node.children:
+            self.radius_search_xy(child, query_xy, radius_squared, results)
+
+    def radius_wrapper_xy(self, query_xy, radius=0.01):
+        results = []
+        radius_squared = radius ** 2
+
+        self.radius_search_xy(self.root, query_xy, radius_squared, results)
         return results
 
 

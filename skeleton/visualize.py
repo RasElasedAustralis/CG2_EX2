@@ -93,3 +93,37 @@ def draw_ground_grid(bbox, m, n):
     curve_network.set_color((0.8, 0.2, 0.2))
     curve_network.set_radius(0.001)
     return curve_network
+
+def draw_control_grid(bbox, m, n, z_values):
+    xMin, xMax, yMin, yMax, _, _ = bbox
+    x = np.linspace(xMin, xMax, m)
+    y = np.linspace(yMin, yMax, n)
+
+    nodes = []
+    for yi in y:
+        for xi in x:
+            idx = len(nodes)
+            z = float(z_values[idx]) if z_values is not None and len(z_values) == m * n else 0.0
+            nodes.append([xi, yi, z])
+    nodes = np.array(nodes)
+
+    edges = []
+    for i in range(n):
+        for j in range(m - 1):
+            idx = i * m + j
+            edges.append([idx, idx + 1])
+            
+    for i in range(n - 1):
+        for j in range(m):
+            idx = i * m + j
+            edges.append([idx, idx + m])
+
+    if ps.has_curve_network("control_grid"):
+        ps.remove_curve_network("control_grid")
+
+    curve_network = ps.register_curve_network("control_grid", nodes, np.array(edges, dtype=int))
+    curve_network.set_color((0.8, 0.2, 0.2))
+    curve_network.set_radius(0.001)
+    point_cloud = ps.register_point_cloud("control_points", nodes)
+    point_cloud.set_color((0.8, 0.2, 0.2))
+    return curve_network, point_cloud

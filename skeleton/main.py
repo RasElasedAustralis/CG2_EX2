@@ -19,7 +19,10 @@ ui_state = {
     "faces": None,
     "octree": None,
     "m": 10,
-    "n": 10
+    "n": 10,
+    "radius": 0.1,
+    "show_ground_grid": False,
+    "show_control_grid": False
 }
 
 
@@ -51,13 +54,55 @@ def callback():
         bbox = sf.computeBoundingBox(ui_state["verts"])
         vs.draw_bbox_from_bounds(bbox)
         
-    changed_m, ui_state["m"] = psim.SliderInt("m", ui_state["m"], 0, 30)
-    changed_n, ui_state["n"] = psim.SliderInt("n", ui_state["n"], 0, 30)
-    if fileLoaded and psim.Button("Reload grid"):
+    changed_m, ui_state["m"] = psim.SliderInt("m", ui_state["m"], 1, 30)
+    changed_n, ui_state["n"] = psim.SliderInt("n", ui_state["n"], 1, 30)
+
+    radius_max = 3.0
+    if fileLoaded:
+        bbox = sf.computeBoundingBox(ui_state["verts"])
+        dx = bbox[1] - bbox[0]
+        dy = bbox[3] - bbox[2]
+        radius_max = float(np.hypot(dx, dy))
+        if ui_state["radius"] > radius_max:
+            ui_state["radius"] = radius_max
+
+    changed_radius, ui_state["radius"] = psim.SliderFloat("Radius", ui_state["radius"], 0.01, radius_max)
+    changed_show_ground, ui_state["show_ground_grid"] = psim.Checkbox("Show ground grid", ui_state["show_ground_grid"])
+    changed_show_control, ui_state["show_control_grid"] = psim.Checkbox("Show control grid", ui_state["show_control_grid"])
+
+    if fileLoaded and psim.Button("Refresh grids"):
         m = ui_state["m"]
         n = ui_state["n"]
+        radius = ui_state["radius"]
         bbox = sf.computeBoundingBox(ui_state["verts"])
-        vs.draw_ground_grid(bbox, m, n)
+
+        if ui_state["show_ground_grid"]:
+            vs.draw_ground_grid(bbox, m, n)
+        elif ps.has_curve_network("ground_grid"):
+            ps.remove_curve_network("ground_grid")
+
+        if ui_state["show_control_grid"]:
+            grid_xy = sf.createGrid(bbox[0], bbox[1], bbox[2], bbox[3], m, n)
+            z_values = sf.approximate_grid_z(grid_xy, ui_state["verts"], ui_state["octree"], radius)
+            vs.draw_control_grid(bbox, m, n, z_values)
+        elif ps.has_curve_network("control_grid"):
+            ps.remove_curve_network("control_grid")
+
+    if fileLoaded and changed_show_ground:
+        bbox = sf.computeBoundingBox(ui_state["verts"])
+        if ui_state["show_ground_grid"]:
+            vs.draw_ground_grid(bbox, ui_state["m"], ui_state["n"])
+        elif ps.has_curve_network("ground_grid"):
+            ps.remove_curve_network("ground_grid")
+
+    if fileLoaded and changed_show_control:
+        bbox = sf.computeBoundingBox(ui_state["verts"])
+        if ui_state["show_control_grid"]:
+            grid_xy = sf.createGrid(bbox[0], bbox[1], bbox[2], bbox[3], ui_state["m"], ui_state["n"])
+            z_values = sf.approximate_grid_z(grid_xy, ui_state["verts"], ui_state["octree"], ui_state["radius"])
+            vs.draw_control_grid(bbox, ui_state["m"], ui_state["n"], z_values)
+        elif ps.has_curve_network("control_grid"):
+            ps.remove_curve_network("control_grid")
 
     
 ps.init()
