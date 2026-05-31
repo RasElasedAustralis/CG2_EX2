@@ -51,14 +51,14 @@ def callback():
         bbox = sf.computeBoundingBox(ui_state["verts"])
         vs.draw_bbox_from_bounds(bbox)
         
-    changed_m, ui_state["m"] = psim.InputInt("m", ui_state["m"])
-    changed_n, ui_state["n"] = psim.InputInt("n", ui_state["n"])  
+    changed_m, ui_state["m"] = psim.SliderInt("m", ui_state["m"], 0, 30)
+    changed_n, ui_state["n"] = psim.SliderInt("n", ui_state["n"], 0, 30)
     if fileLoaded and psim.Button("Reload grid"):
         m = ui_state["m"]
         n = ui_state["n"]
         bbox = sf.computeBoundingBox(ui_state["verts"])
-        grid = sf.createGrid(bbox[0], bbox[1], bbox[2], bbox[3], m, n)
-        ps.register_point_cloud("grid", np.hstack([grid, np.zeros((len(grid), 1))])) #NOTE: only temp display
+        vs.draw_ground_grid(bbox, m, n)
+
     
 ps.init()
 ps.set_up_dir('z_up')

@@ -63,3 +63,33 @@ def show_pointcloud(verts):
 
 def show_mesh(verts, faces):
     ps.register_surface_mesh("my mesh", verts, faces, smooth_shade=True)
+    
+def draw_ground_grid(bbox, m, n): 
+    xMin, xMax, yMin, yMax, _, _ = bbox
+    x = np.linspace(xMin, xMax, m)
+    y = np.linspace(yMin, yMax, n)
+
+    nodes = []
+    for yi in y:
+        for xi in x:
+            nodes.append([xi, yi, 0])
+    nodes = np.array(nodes)
+
+    edges = []
+    for i in range(n):
+        for j in range(m - 1):
+            idx = i * m + j
+            edges.append([idx, idx + 1])
+            
+    for i in range(n - 1):
+        for j in range(m):
+            idx = i * m + j
+            edges.append([idx, idx + m])
+
+    if ps.has_curve_network("ground_grid"):
+        ps.remove_curve_network("ground_grid")
+
+    curve_network = ps.register_curve_network("ground_grid", nodes, np.array(edges, dtype=int))
+    curve_network.set_color((0.8, 0.2, 0.2))
+    curve_network.set_radius(0.001)
+    return curve_network
