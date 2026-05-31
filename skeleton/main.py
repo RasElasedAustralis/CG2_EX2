@@ -39,7 +39,6 @@ def load_octree():
     if not ui_state["off_loaded"] or ui_state["octree"] != None: return
     ui_state["octree"] = oc.Octree(10, 50, ui_state["verts"])
 
-
 def callback():
     io = psim.GetIO()
 
