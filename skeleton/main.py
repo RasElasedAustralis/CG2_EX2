@@ -24,7 +24,8 @@ ui_state = {
     "radius": 0.1,
     "show_ground_grid": False,
     "show_control_grid": False,
-    "show_bezier_surface": False
+    "show_bezier_surface": False,
+    "show_bezier_normals": False
 }
 
 
@@ -79,6 +80,7 @@ def callback():
     psim.Text("")
     psim.Text("Bezier Surface")
     changed_show_surface, ui_state["show_bezier_surface"] = psim.Checkbox("Show bezier surface points", ui_state["show_bezier_surface"])
+    changed_show_normals, ui_state["show_bezier_normals"] = psim.Checkbox("Show bezier surface normals", ui_state["show_bezier_normals"])
 
 
     if fileLoaded and psim.Button("Refresh grids"):
@@ -104,7 +106,11 @@ def callback():
             z_values = sf.approximate_grid_z(grid_xy, ui_state["verts"], ui_state["octree"], radius)
             control_points = sf.create_control_points(grid_xy, z_values, m, n)
             surface_points = sf.create_bezier_surface(control_points, ui_state["k"] * m, ui_state["k"] * n)
-            vs.draw_bezier_surface(surface_points)
+            if ui_state["show_bezier_normals"]:
+                surface_points, normals = sf.create_bezier_surface_with_normals(control_points, ui_state["k"] * m, ui_state["k"] * n)
+                vs.draw_bezier_surface(surface_points, normals)
+            else:
+                vs.draw_bezier_surface(surface_points)
         elif ps.has_point_cloud("bezier_surface"):
             ps.remove_point_cloud("bezier_surface")
 
@@ -131,7 +137,11 @@ def callback():
             z_values = sf.approximate_grid_z(grid_xy, ui_state["verts"], ui_state["octree"], ui_state["radius"])
             control_points = sf.create_control_points(grid_xy, z_values, ui_state["m"], ui_state["n"])
             surface_points = sf.create_bezier_surface(control_points, ui_state["k"] * ui_state["m"], ui_state["k"] * ui_state["n"])
-            vs.draw_bezier_surface(surface_points)
+            if ui_state["show_bezier_normals"]:
+                surface_points, normals = sf.create_bezier_surface_with_normals(control_points, ui_state["k"] * ui_state["m"], ui_state["k"] * ui_state["n"])
+                vs.draw_bezier_surface(surface_points, normals)
+            else:
+                vs.draw_bezier_surface(surface_points)
         elif ps.has_point_cloud("bezier_surface"):
             ps.remove_point_cloud("bezier_surface")
 

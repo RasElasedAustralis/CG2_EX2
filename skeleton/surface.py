@@ -82,17 +82,53 @@ def de_casteljau(control_points, t):
         control_points = (1 - t) * control_points[:-1] + t * control_points[1:]
     return control_points[0]
 
-
 def evaluate_tensor_bezier(control_points, u, v):
     row_points = np.array([de_casteljau(control_points[i], u) for i in range(control_points.shape[0])])
     return de_casteljau(row_points, v)
 
-
 def create_bezier_surface(control_points, km, kn):
     u_values = np.linspace(0.0, 1.0, km)
     v_values = np.linspace(0.0, 1.0, kn)
+    
     surface_points = []
     for v in v_values:
         for u in u_values:
             surface_points.append(evaluate_tensor_bezier(control_points, u, v))
     return np.array(surface_points).reshape(kn, km, 3)
+
+def create_bezier_surface_with_normals(control_points, km, kn):
+    u_values = np.linspace(0.0, 1.0, km)
+    v_values = np.linspace(0.0, 1.0, kn)
+    
+    surface_points = np.zeros((kn, km, 3))
+    normals = np.zeros((kn, km, 3))
+    for i, v in enumerate(v_values):
+        for j, u in enumerate(u_values):
+            point, normal = evaluate_bezier_tensor_with_normals(control_points, u, v)
+            surface_points[i, j] = point
+            normals[i, j] = normal
+    return surface_points, normals
+
+def evaluate_bezier_tensor_with_normals(control_points, u, v):
+    breakpoint()
+    row_points = np.array([de_casteljau(control_points[i], u) for i in range(control_points.shape[0])])
+    point = de_casteljau(row_points, v)
+    
+    tangent_u_rows = np.array([casteljau_derivative(control_points[i], u) for i in range(control_points.shape[0])])
+    tangent_u = de_casteljau(tangent_u_rows, v)
+    
+    cols_points = control_points.transpose(1, 0, 2)
+    tangent_v_cols = np.array([casteljau_derivative(cols_points[j], v) for j in range(cols_points.shape[0])])
+    tangent_v = de_casteljau(tangent_v_cols, u)
+    
+    normal = np.cross(tangent_u, tangent_v)
+    norm = np.linalg.norm(normal)
+    if norm > 0:
+        normal = normal / norm
+        
+    return point, normal
+
+def casteljau_derivative(control_points, t):
+    n = len(control_points) - 1
+    derivative_control_points = n * (control_points[1:] - control_points[:-1])
+    return de_casteljau(derivative_control_points, t)
