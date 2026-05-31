@@ -45,6 +45,7 @@ def load_octree():
 def callback():
     io = psim.GetIO()
 
+    psim.Text("Input Data")
     if psim.Button("Load Off-file"):
         path = filedialog.askopenfilename(title="Select OFF file", filetypes=[("OFF files", "*.off")], initialdir=Path.cwd())
         load_off(path)
@@ -54,6 +55,8 @@ def callback():
         bbox = sf.computeBoundingBox(ui_state["verts"])
         vs.draw_bbox_from_bounds(bbox)
         
+    psim.Text("")
+    psim.Text("Control Points")
     changed_m, ui_state["m"] = psim.SliderInt("m", ui_state["m"], 1, 30)
     changed_n, ui_state["n"] = psim.SliderInt("n", ui_state["n"], 1, 30)
 

@@ -24,7 +24,7 @@ def createGrid(xMin, xMax, yMin, yMax, m, n):
 def wendland_weight(distance, radius):
     if distance > radius:
         return 0.0
-    ww = ((distance / radius)**4)*(4.0 * (distance / radius) + 1.0)
+    ww = ((1-(distance / radius))**4)*(4.0 * (distance / radius) + 1.0)
     return ww
 
 def collect_neighbors_xy(grid_point, points, octree, radius):
@@ -43,9 +43,10 @@ def approximate_z_for_point(grid_point, points, octree, radius):
     diff = coords - grid_point
     distances = np.linalg.norm(diff, axis=1)
     
+    support_radius = radius
     if used_knn:
-        radius = max(radius, float(np.max(distances)))
-    weights = np.array([wendland_weight(d, radius) for d in distances])
+        support_radius = max(support_radius, float(np.max(distances)))
+    weights = np.array([wendland_weight(d, support_radius) for d in distances])
 
     if np.count_nonzero(weights) == 0:
         weights = np.ones_like(distances)
