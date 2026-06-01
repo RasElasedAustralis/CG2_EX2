@@ -25,7 +25,10 @@ ui_state = {
     "show_ground_grid": False,
     "show_control_grid": False,
     "show_bezier_surface": False,
-    "show_bezier_normals": False
+    "show_bezier_normals": False,
+    "mls_radius": 0.100,
+    "mls_k": 2,
+    "show_mls_surface": False
 }
 
 
@@ -82,6 +85,11 @@ def callback():
     changed_show_surface, ui_state["show_bezier_surface"] = psim.Checkbox("Show bezier surface points", ui_state["show_bezier_surface"])
     changed_show_normals, ui_state["show_bezier_normals"] = psim.Checkbox("Show bezier surface normals", ui_state["show_bezier_normals"])
 
+    psim.Text("")
+    psim.Text("MLS Surface")
+    changed_show_mls, ui_state["show_mls_surface"] = psim.Checkbox("Show MLS surface", ui_state["show_mls_surface"])
+    changed_mls_radius, ui_state["mls_radius"] = psim.SliderFloat("MLS Radius", ui_state["mls_radius"], 0.01, radius_max)
+    changed_mls_k, ui_state["mls_k"] = psim.SliderInt("MLS k", ui_state["mls_k"], 1, 10)
 
     if fileLoaded and psim.Button("Refresh grids"):
         m = ui_state["m"]
@@ -142,8 +150,26 @@ def callback():
                 vs.draw_bezier_surface(surface_points, normals)
             else:
                 vs.draw_bezier_surface(surface_points)
-        elif ps.has_point_cloud("bezier_surface"):
-            ps.remove_point_cloud("bezier_surface")
+        else:
+            if ps.has_curve_network("surface_normals"):
+                ps.remove_curve_network("surface_normals")
+            if ps.has_surface_mesh("bezier_surface"):
+                ps.remove_surface_mesh("bezier_surface")
+
+    if fileLoaded and changed_show_normals:
+        if ps.has_curve_network("surface_normals"):
+            ps.remove_curve_network("surface_normals")
+
+    if fileLoaded and changed_show_mls:
+        bbox = sf.computeBoundingBox(ui_state["verts"])
+        if ui_state["show_mls_surface"]:
+            grid_xy = sf.createGrid(bbox[0], bbox[1], bbox[2], bbox[3], ui_state["mls_k"] * ui_state["m"], ui_state["mls_k"] * ui_state["n"])
+            z_values = sf.approximate_grid_z(grid_xy, ui_state["verts"], ui_state["octree"], ui_state["mls_radius"])
+            control_points = sf.create_control_points(grid_xy, z_values, ui_state["mls_k"] * ui_state["m"], ui_state["mls_k"] * ui_state["n"])
+            vs.draw_mls_surface(control_points)
+        else:
+            if ps.has_surface_mesh("mls_surface"):
+                ps.remove_surface_mesh("mls_surface")
 
     
 ps.init()

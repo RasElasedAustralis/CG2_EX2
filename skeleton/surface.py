@@ -110,7 +110,7 @@ def create_bezier_surface_with_normals(control_points, km, kn):
     return surface_points, normals
 
 def evaluate_bezier_tensor_with_normals(control_points, u, v):
-    breakpoint()
+    #breakpoint()
     row_points = np.array([de_casteljau(control_points[i], u) for i in range(control_points.shape[0])])
     point = de_casteljau(row_points, v)
     
