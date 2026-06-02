@@ -58,7 +58,7 @@ def approximate_z_for_point(grid_point, points, octree, radius):
     Aw = A * sqrt_w[:, None]
     bw = zs * sqrt_w
 
-    coeffs, _, _, _ = np.linalg.lstsq(Aw, bw, rcond=None) #NOTE: this solves WSL
+    coeffs, _, _, _ = np.linalg.lstsq(Aw, bw, rcond=None) #NOTE: this solves WLS
 
     a,b,c,d,e,f = coeffs
 
@@ -66,8 +66,8 @@ def approximate_z_for_point(grid_point, points, octree, radius):
     query = np.array([1.0, x0, y0, x0**2, x0 * y0, y0**2])
     estimated_z = float(query.dot(coeffs))
 
-    fx = b + 2 * d * x0 + e * y0
-    fy = c + e * x0 + 2 * f * y0
+    fx = b + 2*d*x0 + e*y0
+    fy = c + e*x0   + 2*f*y0
 
     normal = np.array([-fx, -fy, 1.0])
     normal /= np.linalg.norm(normal)
