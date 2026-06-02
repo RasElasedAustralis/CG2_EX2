@@ -175,11 +175,31 @@ def draw_bezier_surface(surface_points, normals=None):
     
     return mesh
 
-def draw_mls_surface(surface_points):
+def draw_mls_surface(surface_points, normals=None):
     n, m, _ = surface_points.shape
     surface_nodes = surface_points.reshape(-1, 3)
 
     faces = get_faces(n, m)
 
     surface = ps.register_surface_mesh("mls_surface", surface_nodes, faces)
+
+    if normals is not None:
+        flat_normals = normals.reshape(-1, 3)
+        
+        flat_normals = np.nan_to_num(flat_normals)
+        
+        arrow_len = 0.05
+        all_nodes = np.zeros((2 * len(surface_nodes), 3))
+        all_nodes[0::2] = surface_nodes
+        all_nodes[1::2] = surface_nodes + flat_normals * arrow_len
+        
+        edges = np.array([[i*2, i*2 + 1] for i in range(len(surface_nodes))])
+        
+        if ps.has_curve_network("mls_normals"):
+            ps.remove_curve_network("mls_normals")
+            
+        cn = ps.register_curve_network("mls_normals", all_nodes, edges)
+        cn.set_color((1.0, 0.5, 0.0))
+        cn.set_radius(0.001)
+
     return surface
